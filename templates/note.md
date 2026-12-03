@@ -13,6 +13,9 @@ status: active         # active | superseded | archived
 superseded_by:         # 대체되었으면 "[[새 노트 제목]]"
 quality: draft         # 큐레이터만 변경
 featured_at:           # 큐레이터만 변경
+resources:             # 선택. 바로 가기 주소(웹페이지에 버튼으로 표시)
+  - title: 이름
+    url: https://
 ---
 
 ## 요약
@@ -28,3 +31,7 @@ featured_at:           # 큐레이터만 변경
 ## 출처와 관련 노트
 
 - [[관련 노트 제목]]
+
+## 에이전트 메모
+
+다른 교사의 에이전트가 그대로 실행할 수 있는 정확한 값, 파일 경로, 명령을 적는다. 웹페이지에서는 접혀서 보인다.

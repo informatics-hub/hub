@@ -154,6 +154,10 @@ class Note:
                 self.errors.append(f"'{k}' 날짜 형식은 YYYY-MM-DD여야 합니다")
         if m.get("status") == "superseded" and not m.get("superseded_by"):
             self.errors.append("status가 superseded면 superseded_by에 새 노트를 적어야 합니다")
+        for r in as_list(m.get("resources")):
+            if not (isinstance(r, dict) and r.get("title") and str(r.get("url", "")).startswith("http")):
+                self.errors.append("resources의 각 항목에는 title과 http로 시작하는 url이 있어야 합니다")
+                break
         for k in RETIRED & set(m):
             self.warnings.append(f"'{k}'는 더 이상 사용하지 않습니다. 좋아요 이슈의 👍·🚀 반응으로 대신합니다")
         if len(str(m.get("summary", ""))) > 160:
@@ -382,6 +386,9 @@ article.note pre{background:var(--bg);padding:12px;border-radius:8px;overflow:au
 .btn{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:7px 14px;background:#fff;color:var(--ink);font-size:.9rem}
 .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
 .side{font-size:.9rem;color:var(--sub)}
+.res{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+details.memo{margin-top:28px;border:1px dashed var(--line);border-radius:10px;padding:10px 14px;background:#fbfbfd;font-size:.9rem}
+details.memo summary{font-weight:600}
 @media(max-width:640px){.hero h1{font-size:1.5rem}article.note{padding:20px}header.top nav{display:none}}
 """
 
@@ -420,7 +427,23 @@ def card(e: dict, depth: int = 0) -> str:
             f"<div class=meta><span>{esc(e['updated'])}</span><span class=react>👍 {e['likes']} · 🚀 {e['used']}</span></div></div>")
 
 
+AGENT_MEMO = "## 에이전트 메모"
+
+
 def render_body(body: str) -> str:
+    """사람용 페이지: 에이전트 메모 절은 접어서 보여 준다."""
+    memo = ""
+    if AGENT_MEMO in body:
+        head, rest = body.split(AGENT_MEMO, 1)
+        nxt = re.search(r"^## ", rest, re.M)
+        memo_md, tail = (rest[:nxt.start()], rest[nxt.start():]) if nxt else (rest, "")
+        body = head + tail
+        memo = ("<details class=memo><summary>에이전트용 메모 (정확한 값·경로·명령)</summary>"
+                + _md(memo_md) + "</details>")
+    return _md(body) + memo
+
+
+def _md(body: str) -> str:
     def repl(m):
         target, alias = m.group(1).strip(), (m.group(2) or "").strip()
         return f"[{alias or target}]({urllib.parse.quote(target)}.html)"
@@ -484,6 +507,8 @@ document.querySelectorAll('tr[data-t]').forEach(r=>r.style.display=(b.dataset.t=
                 + (f"<span class='pill q-{e['quality']}'>{QUALITY_LABEL[e['quality']]}</span>" if e['quality'] != 'draft' else "")
                 + f"<span>{esc(e.get('level') or '')}</span><span>작성 {esc(', '.join(e['authors']))}</span>"
                 f"<span>갱신 {esc(e['updated'])}</span></div><h1>{esc(e['title'])}</h1><p class=lead>{esc(e['summary'])}</p>{notice}"
+                + ("<div class=res>" + "".join(f"<a class=btn href='{esc(r['url'])}'>{esc(r['title'])} ↗</a>" for r in e["resources"]) + "</div>" if e["resources"] else "")
+                + ""
                 f"<div class=body>{render_body(n.body)}</div>"
                 + (f"<h2 style='font-size:1rem;margin-top:2em'>이 자료를 연결한 노트</h2><ul>{back}</ul>" if back else "")
                 + f"<div class=likebar>{likebar}</div></article>")
@@ -523,6 +548,8 @@ def cmd_build(args) -> int:
             "superseded_by": m.get("superseded_by"), "featured_at": str(m["featured_at"]) if m.get("featured_at") else None,
             "likes": lk.get("likes", 0), "used": lk.get("used", 0), "comments": lk.get("comments", 0),
             "like_issue": lk.get("issue"), "like_url": lk.get("url"),
+            "resources": [{"title": r["title"], "url": r["url"]} for r in as_list(m.get("resources")) if isinstance(r, dict)],
+            "has_agent_memo": AGENT_MEMO in n.body,
             "links": n.links(), "backlinks": sorted(backlinks.get(n.name, [])),
             **n.score(today, lk.get("likes", 0), lk.get("used", 0)),
             "page_url": page_url(n.name), "raw_url": raw_url(n.rel), "url": blob_url(n.rel),
