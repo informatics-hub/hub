@@ -37,6 +37,10 @@
     {
       "title": "학사일정",
       "url": "https://informatic-hub.github.io/school-calendar/"
+    },
+    {
+      "title": "회원 학교 지도",
+      "url": "https://informatic-hub.github.io/school-calendar/members.html"
     }
   ]
 }
