@@ -349,6 +349,8 @@ header.top b{font-size:1.05rem}header.top nav a{margin-left:18px;color:var(--sub
 .hero{padding:44px 0 28px}
 .hero h1{font-size:1.9rem;margin:0 0 8px;letter-spacing:-.02em}
 .hero p{color:var(--sub);margin:0 0 16px;max-width:720px}
+.hero .eyebrow{font-size:.9rem;font-weight:600;color:var(--accent);margin:0 0 6px}
+.hero .subtitle{font-size:1.15rem;font-weight:600;color:var(--ink);margin:0 0 10px}
 .agentbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:.92rem;color:var(--sub)}
 .agentbox code{background:var(--bg);padding:2px 6px;border-radius:6px;color:var(--ink)}
 section{margin:36px 0}
@@ -458,7 +460,8 @@ def write_site(out: Path, entries: list[dict], notes: dict[str, Note], today: dt
                      key=lambda e: (e["likes"] + 2 * e["used"], e["score"]), reverse=True)[:6]
     recent = sorted([e for e in active if e["shelf"] == "recent"], key=lambda e: e["created"], reverse=True)[:6]
 
-    parts = [f"""<div class=hero><h1>{esc(CONFIG['name'])}</h1>
+    parts = [f"""<div class=hero><p class=eyebrow>{esc(CONFIG.get('community', ''))}</p><h1>{esc(CONFIG['name'])}</h1>
+<p class=subtitle>{esc(CONFIG.get('subtitle', ''))}</p>
 <p>{esc(CONFIG.get('tagline', ''))}</p>
 <div class=agentbox>사용하는 AI 에이전트에게 <code>https://github.com/{REPO}</code> 주소를 알려 주고
 "이 허브를 어떻게 쓰면 되는지 알려 줘"라고 말하면, 에이전트가 자료 찾기, 브리핑 받기, 공유하기를 안내합니다.</div></div>"""]

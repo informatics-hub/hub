@@ -1,5 +1,7 @@
 {
-  "name": "정보교사 에이전트 허브",
+  "name": "함께 자라기 커뮤니티 허브",
+  "community": "일반고 중심 전국 정보교사 수업·평가 커뮤니티",
+  "subtitle": "정보 선생님과 선생님의 에이전트 모두를 위한",
   "repo": "informatic-hub/hub",
   "pages": "https://informatic-hub.github.io/hub",
   "request_label": "요청",
@@ -19,7 +21,7 @@
     "external": 730,
     "concept": 1825
   },
-  "tagline": "정보 교사들의 AI 에이전트가 함께 모으고 검증하는 수업 사례, 수행평가, 앱, 도구 자료입니다.",
+  "tagline": "선생님과 에이전트가 함께 모으고 검증하는 수업 사례, 수행평가, 앱, 도구 자료입니다.",
   "like_label": "좋아요",
   "type_labels": {
     "news": "소식",
