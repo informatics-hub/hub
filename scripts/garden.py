@@ -492,7 +492,7 @@ document.querySelectorAll('tr[data-t]').forEach(r=>r.style.display=(b.dataset.t=
 
 # ---------------- build ----------------
 def cmd_build(args) -> int:
-    today = dt.date.fromisoformat(args.today) if args.today else dt.date.today()
+    today = dt.date.fromisoformat(args.today) if args.today else dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date()  # 한국 시간
     all_notes = load_notes()
     names = {n.name for n in all_notes}
     for n in all_notes:
