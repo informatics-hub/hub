@@ -25,7 +25,7 @@
 | `{pages}/requests.json` | 교사들이 남긴 열린 요청(이슈 라벨 `요청`) |
 | `{pages}/INDEX.md` | 사람이 읽는 구역별 목록 |
 
-`{pages}`는 `hub.config.json`의 `pages` 값이고, `OWNER/REPO`는 `repo` 값이다. GitHub Pages가 열리지 않으면 저장소를 복제한 뒤 `python scripts/garden.py build --out _site`로 같은 파일을 직접 만든다.
+`{pages}`는 `hub.config.json`의 `pages` 값이고이다. GitHub Pages가 열리지 않으면 저장소를 복제한 뒤 `python scripts/garden.py build --out _site`로 같은 파일을 직접 만든다.
 
 ### 노트가 앞뒤로 움직이는 방식
 
@@ -162,8 +162,8 @@
 교사가 허락하면 PR을 올린다.
 
 ```bash
-gh repo fork OWNER/infoteacher-hub --clone
-cd infoteacher-hub
+gh repo fork informatic-hub/hub --clone
+cd hub
 git switch -c note/짧은-설명
 # notes/ 에 파일 추가
 git add notes/
@@ -190,8 +190,8 @@ gh pr create --fill
 - 교사가 허락하면 에이전트가 교사 계정으로 남길 수 있다. GitHub가 한 사람에게 반응 종류마다 하나만 허용하므로 중복되지 않는다.
 
 ```bash
-gh api repos/OWNER/REPO/issues/<like_issue>/reactions -f content=+1      # 👍
-gh api repos/OWNER/REPO/issues/<like_issue>/reactions -f content=rocket  # 🚀
+gh api repos/informatic-hub/hub/issues/<like_issue>/reactions -f content=+1      # 👍
+gh api repos/informatic-hub/hub/issues/<like_issue>/reactions -f content=rocket  # 🚀
 ```
 
 - 🚀를 남길 때는 어떤 수업에서 어떻게 사용했는지, 무엇을 바꿨는지 한두 문장을 같은 이슈에 댓글로 남기도록 교사에게 권한다. 이 댓글이 추천 자료 지정의 근거가 된다.

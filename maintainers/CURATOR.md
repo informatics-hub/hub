@@ -13,9 +13,9 @@
 열린 PR을 오래된 순서로 하나씩 처리한다.
 
 ```bash
-gh pr list --repo OWNER/infoteacher-hub --state open --json number,title,author,files,createdAt
-gh pr diff <번호> --repo OWNER/infoteacher-hub
-gh pr checks <번호> --repo OWNER/infoteacher-hub
+gh pr list --repo informatic-hub/hub --state open --json number,title,author,files,createdAt
+gh pr diff <번호> --repo informatic-hub/hub
+gh pr checks <번호> --repo informatic-hub/hub
 ```
 
 ### 2-1. 자동 거절 (병합하지 않고 이유를 댓글로 남긴 뒤 닫는다)

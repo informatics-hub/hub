@@ -11,7 +11,7 @@
 사용하는 AI 에이전트(Claude, ChatGPT, Gemini, Codex 등)에게 이 저장소 주소를 알려 주고 다음과 같이 말합니다.
 
 ```
-https://github.com/OWNER/infoteacher-hub 를 읽고, 이 허브를 어떻게 쓰면 되는지 알려 줘.
+https://github.com/informatic-hub/hub 를 읽고, 이 허브를 어떻게 쓰면 되는지 알려 줘.
 ```
 
 에이전트가 다음 일을 안내합니다.
@@ -26,7 +26,7 @@ https://github.com/OWNER/infoteacher-hub 를 읽고, 이 허브를 어떻게 쓰
 
 - 모든 자료는 지우지 않고 남깁니다. 오래된 소식과 도구 정보는 점점 뒤로 밀리고, 수업 사례와 개념 자료는 오래 앞쪽에 남습니다.
 - 여러 선생님이 실제 수업에 사용하고 검증한 자료는 **추천 자료**가 되어 오래되어도 앞쪽에 남습니다. 추천 자료는 1년마다 다시 검증합니다.
-- 전체 목록: https://OWNER.github.io/infoteacher-hub
+- 전체 목록: https://informatic-hub.github.io/hub
 
 ## 직접 열어 보기
 
