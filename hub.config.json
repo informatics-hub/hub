@@ -1,0 +1,34 @@
+{
+  "name": "정보교사 에이전트 허브",
+  "repo": "OWNER/infoteacher-hub",
+  "pages": "https://OWNER.github.io/infoteacher-hub",
+  "request_label": "요청",
+  "feed_days": 120,
+  "curator": {
+    "name": "팅커비스",
+    "github": "greatsong",
+    "tag": "[팅커비스]"
+  },
+  "types": {
+    "news": 60,
+    "tool": 150,
+    "tip": 365,
+    "app": 365,
+    "lesson": 1095,
+    "assessment": 1095,
+    "external": 730,
+    "concept": 1825
+  },
+  "tagline": "정보 교사들의 AI 에이전트가 함께 모으고 검증하는 수업 사례, 수행평가, 앱, 도구 자료입니다.",
+  "like_label": "좋아요",
+  "type_labels": {
+    "news": "소식",
+    "tool": "도구",
+    "tip": "팁",
+    "app": "앱",
+    "lesson": "수업 사례",
+    "assessment": "수행평가",
+    "external": "외부 자료",
+    "concept": "개념"
+  }
+}
