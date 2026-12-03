@@ -183,7 +183,7 @@ class Note:
             found += [t.strip() for t, _ in WIKILINK.findall(str(sb))] or [str(sb).strip("[] ")]
         return sorted(set(found))
 
-    def score(self, today: dt.date, likes: int, used: int) -> dict:
+    def score(self, today: dt.date, likes: int, used: int, forks: int = 0) -> dict:
         m = self.meta
         updated = to_date(m.get("updated"))
         verified = to_date(m.get("verified")) or updated
@@ -197,7 +197,7 @@ class Note:
             if since <= REVERIFY_DAYS + 35:
                 freshness = max(freshness, FEATURED_FLOOR)
             needs_reverify = since > REVERIFY_DAYS
-        community = math.log2(1 + likes + 2 * used)
+        community = math.log2(1 + likes + 2 * used + 2 * forks)
         score = freshness * QUALITY[quality] * (1 + community)
         if status != "active":
             score *= 0.1
@@ -293,6 +293,63 @@ def collect_likes(notes: list[Note], likes_file: str | None) -> dict[str, dict]:
     return by_id
 
 
+GH_REPO = re.compile(r"https://github\.com/([\w.-]+)/([\w.-]+)")
+GH_PAGES = re.compile(r"https://([\w-]+)\.github\.io/([\w.-]+)")
+
+
+def own_repos(resources: list[dict], authors: list[str]) -> list[str]:
+    """resources 주소 가운데 노트 작성자가 소유한 GitHub 저장소(owner/repo). 남의 큰 저장소가 점수를 흔들지 않게 작성자 것만 센다."""
+    owners = {a.lower() for a in authors}
+    out = []
+    for r in resources:
+        u = r.get("url", "")
+        m = GH_REPO.match(u) or GH_PAGES.match(u)
+        if not m:
+            continue
+        owner, repo = m.group(1), m.group(2).removesuffix(".git")
+        if owner.lower() in owners and f"{owner}/{repo}" not in out:
+            out.append(f"{owner}/{repo}")
+    return out
+
+
+_FORK_CACHE: dict[str, list[dict]] = {}
+
+
+def collect_forks(repo: str) -> list[dict]:
+    """저장소의 포크 목록(최신 100개): owner, url, created."""
+    if repo in _FORK_CACHE:
+        return _FORK_CACHE[repo]
+    try:
+        items = gh("GET", f"/repos/{repo}/forks?per_page=100&sort=newest") or []
+    except Exception as e:  # noqa: BLE001
+        print(f"포크 목록을 가져오지 못했습니다({repo}): {e}", file=sys.stderr)
+        items = []
+    _FORK_CACHE[repo] = [{"repo": repo, "owner": f["owner"]["login"], "url": f["html_url"],
+                          "created": f["created_at"][:10]} for f in items]
+    return _FORK_CACHE[repo]
+
+
+def collect_thanks(issue: int | None, count: int) -> list[dict]:
+    """좋아요 이슈의 댓글 = 감사와 후기. 큐레이터 댓글과 봇은 뺀다."""
+    if not issue or not count:
+        return []
+    try:
+        items = gh("GET", f"/repos/{REPO}/issues/{issue}/comments?per_page=100") or []
+    except Exception as e:  # noqa: BLE001
+        print(f"댓글을 가져오지 못했습니다(#{issue}): {e}", file=sys.stderr)
+        return []
+    tag = CONFIG.get("curator", {}).get("tag", "[팅커비스]")
+    out = []
+    for c in items:
+        body = (c.get("body") or "").strip()
+        if not body or body.startswith(tag) or c["user"].get("type") == "Bot":
+            continue
+        text = re.sub(r"\s+", " ", re.sub(r"[#>*_`\[\]]", "", body))
+        out.append({"author": c["user"]["login"], "date": c["created_at"][:10], "url": c["html_url"],
+                    "excerpt": text[:200] + ("…" if len(text) > 200 else "")})
+    return out
+
+
 def collect_requests() -> list[dict]:
     out = []
     for it in list_issues(REQUEST_LABEL):
@@ -381,6 +438,8 @@ article.note h1{font-size:1.6rem;margin:6px 0 10px;letter-spacing:-.02em}
 article.note .lead{color:var(--sub);margin:0 0 14px}
 article.note .body h2{font-size:1.15rem;margin-top:1.8em}
 article.note table{border-collapse:collapse;margin:1em 0}article.note td,article.note th{border:1px solid var(--line);padding:6px 10px}
+article.note blockquote{margin:1em 0;padding:10px 16px;border-left:3px solid #ecd9a8;background:#fffaf0;border-radius:6px}
+article.note blockquote p{margin:0}
 article.note pre{background:var(--bg);padding:12px;border-radius:8px;overflow:auto}
 .notice{border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:.92rem}
 .notice.old{background:#fff5f5;border:1px solid #f3c7c7}.notice.feat{background:#fffaf0;border:1px solid #ecd9a8}
@@ -410,7 +469,7 @@ def shell(title: str, body: str, depth: int = 0) -> str:
 <title>{esc(title)}</title><style>{CSS}</style></head><body>
 <header class=top><div class=wrap><b><a href="{up}index.html" style="color:inherit">{esc(CONFIG['name'])}</a></b>
 <nav><a href="{up}index.html#featured">추천 자료</a><a href="{up}index.html#all">전체 자료</a>
-<a href="https://github.com/{REPO}/issues?q=is%3Aopen+label%3A{urllib.parse.quote(REQUEST_LABEL)}">요청</a>
+<a href="https://github.com/{REPO}/issues?q=is%3Aopen+label%3A{urllib.parse.quote(REQUEST_LABEL)}">요청</a>{"".join(f'<a href="{esc(l["url"])}">{esc(l["title"])}</a>' for l in CONFIG.get("links", []))}
 <a href="https://github.com/{REPO}">GitHub</a></nav></div></header>
 <main class=wrap>{body}</main>
 <footer><div class=wrap>노트는 CC BY-NC-SA 4.0을 따릅니다. 큐레이터 {esc(CONFIG.get('curator', {}).get('name', ''))} ·
@@ -426,7 +485,7 @@ def card(e: dict, depth: int = 0) -> str:
             f"<span>{esc(e.get('level') or '')}</span></div>"
             f"<h3><a href='{'../' * depth}n/{urllib.parse.quote(e['id'])}.html'>{esc(e['title'])}</a></h3>"
             f"<p>{esc(e['summary'])}</p>"
-            f"<div class=meta><span>{esc(e['updated'])}</span><span class=react>👍 {e['likes']} · 🚀 {e['used']}</span></div></div>")
+            f"<div class=meta><span>{esc(e['updated'])}</span><span class=react>👍 {e['likes']} · 🚀 {e['used']}" + (f" · 🍴 {e['forks']}" if e.get("forks") else "") + "</span></div></div>")
 
 
 AGENT_MEMO = "## 에이전트 메모"
@@ -504,8 +563,16 @@ document.querySelectorAll('tr[data-t]').forEach(r=>r.style.display=(b.dataset.t=
             notice = f"<div class='notice feat'>추천 자료입니다. 마지막 검증일 {esc(e['verified'])}</div>"
         back = "".join(f"<li><a href='{urllib.parse.quote(b)}.html'>{esc(by_id[b]['title'] if b in by_id else b)}</a></li>" for b in e["backlinks"])
         like = e.get("like_url")
-        likebar = (f"<a class='btn primary' href='{like}'>GitHub에서 👍 또는 🚀 남기기</a>" if like else "") + \
-                  f"<a class=btn href='{e['url']}'>원문 보기·고치기</a><span class=side>👍 {e['likes']} · 🚀 {e['used']}</span>"
+        likebar = (f"<a class='btn primary' href='{like}'>GitHub에서 👍 또는 🚀, 감사 남기기</a>" if like else "") + \
+                  "".join(f"<a class=btn href='https://github.com/{esc(r)}/fork'>🍴 {esc(r.split('/')[1])} 포크해서 가져가기</a>" for r in e["repos"]) + \
+                  f"<a class=btn href='{e['url']}'>원문 보기·고치기</a><span class=side>👍 {e['likes']} · 🚀 {e['used']}" + \
+                  (f" · 🍴 {e['forks']}" if e["forks"] else "") + "</span>"
+        thanks = "".join(f"<li><b>{esc(t['author'])}</b> <span class=side>{esc(t['date'])}</span><br>{esc(t['excerpt'])} "
+                         f"<a href='{esc(t['url'])}'>원문</a></li>" for t in e["thanks"])
+        forkers = ", ".join(f"<a href='{esc(f['url'])}'>{esc(f['owner'])}</a>" for f in e["fork_list"][:30])
+        extra_more = f" 외 {len(e['fork_list']) - 30}명" if len(e["fork_list"]) > 30 else ""
+        social = ((f"<h2 style='font-size:1rem;margin-top:2em'>감사와 후기</h2><ul class=thanks>{thanks}</ul>" if thanks else "")
+                  + (f"<h2 style='font-size:1rem;margin-top:2em'>이 자료를 가져간 선생님들 🍴 {e['forks']}</h2><p>{forkers}{extra_more}</p>" if forkers else ""))
         body = (f"<article class=note><div class=meta><span class=pill>{esc(tlabel(e['type']))}</span>"
                 + (f"<span class='pill q-{e['quality']}'>{QUALITY_LABEL[e['quality']]}</span>" if e['quality'] != 'draft' else "")
                 + f"<span>{esc(e.get('level') or '')}</span><span>작성 {esc(', '.join(e['authors']))}</span>"
@@ -513,6 +580,7 @@ document.querySelectorAll('tr[data-t]').forEach(r=>r.style.display=(b.dataset.t=
                 + ("<div class=res>" + "".join(f"<a class=btn href='{esc(r['url'])}'>{esc(r['title'])} ↗</a>" for r in e["resources"]) + "</div>" if e["resources"] else "")
                 + ""
                 f"<div class=body>{render_body(n.body)}</div>"
+                + social
                 + (f"<h2 style='font-size:1rem;margin-top:2em'>이 자료를 연결한 노트</h2><ul>{back}</ul>" if back else "")
                 + f"<div class=likebar>{likebar}</div></article>")
         (out / "n" / f"{e['id']}.html").write_text(shell(e["title"], body, depth=1), encoding="utf-8")
@@ -541,6 +609,10 @@ def cmd_build(args) -> int:
     for n in good:
         m = n.meta
         lk = likes.get(n.name, {})
+        res = [{"title": r["title"], "url": r["url"]} for r in as_list(m.get("resources")) if isinstance(r, dict)]
+        repos = own_repos(res, [str(a) for a in as_list(m.get("authors"))])
+        forks = lk["forks"] if "forks" in lk else [f for r in repos for f in collect_forks(r)]
+        thanks = lk["thanks"] if "thanks" in lk else collect_thanks(lk.get("issue"), lk.get("comments", 0))
         entries.append({
             "id": n.name, "title": m["title"], "type": m["type"], "summary": m["summary"],
             "tags": as_list(m.get("tags")), "level": m.get("level"), "standards": as_list(m.get("standards")),
@@ -551,17 +623,17 @@ def cmd_build(args) -> int:
             "superseded_by": m.get("superseded_by"), "featured_at": str(m["featured_at"]) if m.get("featured_at") else None,
             "likes": lk.get("likes", 0), "used": lk.get("used", 0), "comments": lk.get("comments", 0),
             "like_issue": lk.get("issue"), "like_url": lk.get("url"),
-            "resources": [{"title": r["title"], "url": r["url"]} for r in as_list(m.get("resources")) if isinstance(r, dict)],
+            "resources": res, "repos": repos, "forks": len(forks), "fork_list": forks, "thanks": thanks,
             "has_agent_memo": AGENT_MEMO in n.body,
             "links": n.links(), "backlinks": sorted(backlinks.get(n.name, [])),
-            **n.score(today, lk.get("likes", 0), lk.get("used", 0)),
+            **n.score(today, lk.get("likes", 0), lk.get("used", 0), len(forks)),
             "page_url": page_url(n.name), "raw_url": raw_url(n.rel), "url": blob_url(n.rel),
         })
     entries.sort(key=lambda e: e["score"], reverse=True)
 
     events = []
     for e in entries:
-        base = {k: e[k] for k in ("id", "title", "type", "summary", "tags", "level", "quality", "likes", "used", "raw_url", "page_url")}
+        base = {k: e[k] for k in ("id", "title", "type", "summary", "tags", "level", "quality", "likes", "used", "forks", "authors", "raw_url", "page_url")}
         events.append({"date": e["created"], "kind": "new", **base})
         if e["updated"] != e["created"]:
             events.append({"date": e["updated"], "kind": "updated", **base})
@@ -569,6 +641,10 @@ def cmd_build(args) -> int:
             events.append({"date": e["verified"], "kind": "reverified", **base})
         if e["featured_at"]:
             events.append({"date": e["featured_at"], "kind": "featured", **base})
+        for f in e["fork_list"]:
+            events.append({"date": f["created"], "kind": "forked", "by": f["owner"], "fork_url": f["url"], **base})
+        for t in e["thanks"]:
+            events.append({"date": t["date"], "kind": "thanks", "by": t["author"], "excerpt": t["excerpt"], "comment_url": t["url"], **base})
     events.sort(key=lambda x: x["date"], reverse=True)
     horizon = (today - dt.timedelta(days=CONFIG.get("feed_days", 120))).isoformat()
     events = [x for x in events if x["date"] >= horizon]
@@ -577,7 +653,9 @@ def cmd_build(args) -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     gen = {"generated": today.isoformat(), "repo": REPO, "pages": CONFIG["pages"],
-           "reactions": {"+1": "좋아요", "rocket": "수업에 사용해 봄"}}
+           "reactions": {"+1": "좋아요", "rocket": "수업에 사용해 봄"},
+           "event_kinds": {"new": "새 자료", "updated": "갱신", "reverified": "재검증", "featured": "추천 지정",
+                           "forked": "선생님이 저장소를 포크함", "thanks": "감사·후기 댓글"}}
     dump = lambda name, obj: (out / name).write_text(json.dumps(obj, ensure_ascii=False, indent=1), encoding="utf-8")
     dump("catalog.json", {**gen, "notes": entries})
     dump("feed.json", {**gen, "events": events})
@@ -596,7 +674,7 @@ def cmd_build(args) -> int:
         group = [e for e in entries if e["shelf"] == shelf]
         if group:
             lines += [f"## {SHELF_LABEL[shelf]}", ""]
-            lines += [f"- [{e['title']}]({e['page_url']}) `{e['type']}` 👍{e['likes']} 🚀{e['used']} {e['summary']}"
+            lines += [f"- [{e['title']}]({e['page_url']}) `{e['type']}` 👍{e['likes']} 🚀{e['used']}" + (f" 🍴{e['forks']}" if e["forks"] else "") + f" {e['summary']}"
                       + (" (재검증 필요)" if e["needs_reverify"] else "") for e in group]
             lines.append("")
     (out / "INDEX.md").write_text("\n".join(lines), encoding="utf-8")
