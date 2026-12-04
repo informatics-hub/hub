@@ -4,6 +4,11 @@ name: first-contribution
 on:
   pull_request_target:
     types: [closed]
+  workflow_dispatch:        # 축하 댓글을 다시 보낼 때: PR 번호를 넣고 실행
+    inputs:
+      pr:
+        description: "축하 댓글을 남길 PR 번호"
+        required: true
 
 permissions:
   issues: write
@@ -11,17 +16,18 @@ permissions:
 
 jobs:
   congratulate:
-    if: github.event.pull_request.merged == true && github.event.pull_request.user.type != 'Bot'
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged == true && github.event.pull_request.user.type != 'Bot')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/github-script@v7
         with:
           script: |
-            const pr = context.payload.pull_request;
+            const pr = context.payload.pull_request
+              || (await github.rest.pulls.get({ ...context.repo, pull_number: Number(context.payload.inputs.pr) })).data;
             const login = pr.user.login;
             const q = `org:${context.repo.owner} is:pr is:merged author:${login}`;
             const { data } = await github.rest.search.issuesAndPullRequests({ q, per_page: 2 });
-            if (data.total_count !== 1) return;   // 이미 합쳐진 PR이 있으면 첫 기여가 아니다
+            if (data.total_count !== 1 && context.eventName !== 'workflow_dispatch') return;   // 이미 합쳐진 PR이 있으면 첫 기여가 아니다
             const body = [
               `🎉 @${login} 선생님, 함께 자라기 커뮤니티의 첫 기여를 축하합니다!`,
               "",
