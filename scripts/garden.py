@@ -413,7 +413,7 @@ header.top b{font-size:1.05rem}header.top nav a{margin-left:18px;color:var(--sub
 .hero p{color:var(--sub);margin:0 0 16px;max-width:720px}
 .hero .eyebrow{display:inline-block;font-size:.8rem;font-weight:700;color:var(--green);background:#eef5e6;border-radius:999px;padding:3px 11px;margin:0 0 10px}
 .hero .subtitle{font-size:1.15rem;font-weight:600;color:var(--ink);margin:0 0 10px}
-.agentbox{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#17432e;border-radius:14px;padding:16px 18px;font-size:.94rem;color:#e8f1e3}
+.agentbox{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,#17703f 0%,#1d8049 60%,#23874f 100%);border-radius:14px;padding:16px 18px;font-size:.94rem;color:#e8f1e3}
 .agentbox b{color:#fff}
 .agentbox a{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:10px;background:#fff;color:#17432e;font-weight:800;white-space:nowrap}
 .agentbox a:hover{background:#e1edc9;text-decoration:none}
