@@ -403,26 +403,22 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 header.top{background:#fff;border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
 header.top b{font-size:1.05rem}header.top nav a{margin-left:18px;color:var(--sub);font-size:.92rem}
-.hero{position:relative;padding:44px 150px 28px 0}
+.hero{position:relative;padding:44px 130px 28px 0}
 .hero .dugeun{position:absolute;right:10px;top:40px;width:104px;height:auto;filter:drop-shadow(0 10px 10px rgba(23,67,46,.15))}
-.hero .tv{position:absolute;right:102px;top:36px;width:52px;height:auto;animation:tvfly 4.2s ease-in-out infinite}
-@keyframes tvfly{50%{transform:translate(-4px,-7px) rotate(6deg)}}
-@media (prefers-reduced-motion:reduce){.hero .tv{animation:none}}
-@media (max-width:720px){.hero{padding-right:100px}.hero .dugeun{width:64px;right:0;top:36px}.hero .tv{width:30px;right:56px;top:34px}}
+@media (max-width:720px){.hero{padding-right:80px}.hero .dugeun{width:64px;right:0;top:36px}}
 .hero h1{font-size:1.9rem;margin:0 0 8px;letter-spacing:-.02em}
 .hero p{color:var(--sub);margin:0 0 16px;max-width:720px}
 .hero .eyebrow{display:inline-block;font-size:.8rem;font-weight:700;color:var(--green);background:#eef5e6;border-radius:999px;padding:3px 11px;margin:0 0 10px}
 .hero .subtitle{font-size:1.15rem;font-weight:600;color:var(--ink);margin:0 0 10px}
-.agentbox{display:grid;grid-template-columns:64px 1fr;gap:4px 14px;align-items:center;margin-top:18px;max-width:640px;background:linear-gradient(135deg,#fffbe8 0%,#f1f9e6 100%);border:1px solid #e6efcf;border-radius:18px;padding:16px 18px;box-shadow:0 12px 26px -22px rgba(26,116,68,.6)}
-.agentbox img{grid-row:span 2;width:64px;height:auto;filter:drop-shadow(0 6px 8px rgba(255,190,40,.3))}
+.agentbox{display:grid;grid-template-columns:1fr;gap:4px 14px;align-items:center;margin-top:18px;max-width:640px;background:linear-gradient(135deg,#fffbe8 0%,#f1f9e6 100%);border:1px solid #e6efcf;border-radius:18px;padding:16px 18px;box-shadow:0 12px 26px -22px rgba(26,116,68,.6)}
 .agentbox b{font-size:1.02rem;color:#17432e}
 .agentbox p{margin:2px 0 0;font-size:.9rem;color:var(--sub);line-height:1.6}
-.agentbox .ab-btns{grid-column:2;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:8px}
+.agentbox .ab-btns{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:8px}
 .agentbox button{height:44px;padding:0 16px;border:0;border-radius:11px;background:#1a7444;color:#fff;font:inherit;font-weight:800;font-size:.94rem;cursor:pointer}
 .agentbox button:hover{background:#135c35}
 .agentbox button.done{background:#ffd23f;color:#17432e}
 .agentbox .ab-btns a{font-size:.88rem;font-weight:600;color:#1a7444}
-@media (max-width:720px){.agentbox{grid-template-columns:44px 1fr;margin-right:-68px}.agentbox img{width:44px}.agentbox .ab-btns{grid-column:1/-1}.agentbox button{width:100%}}
+@media (max-width:720px){.agentbox{margin-right:-68px}.agentbox button{width:100%}}
 section{margin:36px 0}
 section h2{font-size:1.25rem;margin:0 0 4px;letter-spacing:-.01em}
 section .desc{color:var(--sub);font-size:.9rem;margin:0 0 14px}
@@ -543,10 +539,10 @@ def write_site(out: Path, entries: list[dict], notes: dict[str, Note], today: dt
                      key=lambda e: (e["likes"] + 2 * e["used"], e["score"]), reverse=True)[:6]
     recent = sorted([e for e in active if e["shelf"] == "recent"], key=lambda e: e["created"], reverse=True)[:6]
 
-    parts = [f"""<div class=hero><img class=dugeun src="/assets/dugeun.png" alt=""><img class=tv src="/assets/tinkervis.png?v=fly2" alt=""><span class=eyebrow>함께 자라기 커뮤니티 수업자료</span><h1>수업자료</h1>
+    parts = [f"""<div class=hero><img class=dugeun src="/assets/dugeun.png" alt=""><span class=eyebrow>함께 자라기 커뮤니티 수업자료</span><h1>수업자료</h1>
 <p class=subtitle>{esc(CONFIG.get('subtitle', ''))}</p>
 <p>{esc(CONFIG.get('tagline', ''))} 좋은 자료에는 👍, 수업에 사용한 자료에는 🚀를 남겨 주세요.</p>
-<div class=agentbox><img src="/assets/tinkervis.png?v=fly2" alt=""><div><b>에이전트에게 맡기기</b><p>안내 문구 하나만 AI 에이전트에 붙여 넣으면 에이전트가 커뮤니티 사용법을 안내하고 선생님 수업에 맞는 자료를 찾아 줍니다.</p></div><div class=ab-btns><button type=button id=copyAgent>AI 에이전트용 안내 문구 복사하기</button><a href="/agent/">자세한 안내 →</a></div></div></div>"""]
+<div class=agentbox><div><b>에이전트에게 맡기기</b><p>안내 문구 하나만 AI 에이전트에 붙여 넣으면 에이전트가 커뮤니티 사용법을 안내하고 선생님 수업에 맞는 자료를 찾아 줍니다.</p></div><div class=ab-btns><button type=button id=copyAgent>AI 에이전트용 안내 문구 복사하기</button><a href="/agent/">자세한 안내 →</a></div></div></div>"""]
     if featured:
         parts.append("<section id=featured><h2>추천 자료</h2><p class=desc>여러 선생님이 수업에 사용하고 큐레이터가 검증한 자료입니다. 1년마다 다시 검증합니다.</p><div class=grid>"
                      + "".join(card(e) for e in featured) + "</div></section>")
