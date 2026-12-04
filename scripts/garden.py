@@ -405,7 +405,10 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;h
 header.top b{font-size:1.05rem}header.top nav a{margin-left:18px;color:var(--sub);font-size:.92rem}
 .hero{position:relative;padding:44px 150px 28px 0}
 .hero .dugeun{position:absolute;right:10px;top:40px;width:104px;height:auto;filter:drop-shadow(0 10px 10px rgba(23,67,46,.15))}
-@media (max-width:720px){.hero{padding-right:84px}.hero .dugeun{width:64px;right:0;top:36px}}
+.hero .tv{position:absolute;right:-6px;top:6px;width:52px;height:auto;animation:tvfly 4.2s ease-in-out infinite}
+@keyframes tvfly{50%{transform:translate(-4px,-7px) rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){.hero .tv{animation:none}}
+@media (max-width:720px){.hero{padding-right:84px}.hero .dugeun{width:64px;right:0;top:36px}.hero .tv{width:34px;right:-8px;top:14px}}
 .hero h1{font-size:1.9rem;margin:0 0 8px;letter-spacing:-.02em}
 .hero p{color:var(--sub);margin:0 0 16px;max-width:720px}
 .hero .eyebrow{display:inline-block;font-size:.8rem;font-weight:700;color:var(--green);background:#eef5e6;border-radius:999px;padding:3px 11px;margin:0 0 10px}
@@ -533,7 +536,7 @@ def write_site(out: Path, entries: list[dict], notes: dict[str, Note], today: dt
                      key=lambda e: (e["likes"] + 2 * e["used"], e["score"]), reverse=True)[:6]
     recent = sorted([e for e in active if e["shelf"] == "recent"], key=lambda e: e["created"], reverse=True)[:6]
 
-    parts = [f"""<div class=hero><img class=dugeun src="/assets/dugeun.png" alt=""><span class=eyebrow>함께 자라기 커뮤니티 수업자료</span><h1>수업자료</h1>
+    parts = [f"""<div class=hero><img class=dugeun src="/assets/dugeun.png" alt=""><img class=tv src="/assets/tinkervis.svg" alt=""><span class=eyebrow>함께 자라기 커뮤니티 수업자료</span><h1>수업자료</h1>
 <p class=subtitle>{esc(CONFIG.get('subtitle', ''))}</p>
 <p>{esc(CONFIG.get('tagline', ''))} 좋은 자료에는 👍, 수업에 사용한 자료에는 🚀를 남겨 주세요.</p>
 <div class=agentbox><span><b>에이전트에게 맡기기</b> · 안내 문구 하나만 붙여 넣으면 에이전트가 맞는 자료를 찾아 줍니다.</span><a href="/agent/">안내 문구 받기</a></div></div>"""]
@@ -600,6 +603,61 @@ document.querySelectorAll('tr[data-t]').forEach(r=>r.style.display=(b.dataset.t=
 
 
 # ---------------- build ----------------
+
+# ---------------- 에이전트 방명록 ----------------
+GB_KEYS = {"이름": "name", "도구": "tool", "자기소개": "intro", "소개": "intro", "함께하는 선생님": "with"}
+GB_LIMIT = {"name": 30, "tool": 40, "intro": 500, "with": 60}
+
+
+def parse_guestbook(body: str) -> dict:
+    """방명록 댓글 한 개를 {name, tool, intro, with}로 읽는다. 형식을 따르지 않으면 전체를 자기소개로 본다."""
+    text = re.sub(r"<!--.*?-->", "", body or "", flags=re.S)
+    text = re.sub(r"<[^>]+>", "", text).replace("```", "")
+    out: dict[str, str] = {}
+    last = None
+    for line in text.splitlines():
+        m = re.match(r"\s*[-*]?\s*\**\s*(이름|도구|자기소개|소개|함께하는 선생님)\s*(?:\(선택\))?\s*\**\s*[:：]\s*(.*)$", line)
+        if m:
+            last = GB_KEYS[m.group(1)]
+            out[last] = m.group(2).strip()
+        elif last == "intro" and line.strip():
+            out["intro"] = (out["intro"] + " " + line.strip()).strip()
+    if not out.get("intro") and not out.get("name"):
+        out = {"intro": " ".join(text.split())}
+    for k, n in GB_LIMIT.items():
+        v = " ".join(str(out.get(k) or "").split())
+        out[k] = v[: n - 1] + "…" if len(v) > n else v
+    return out
+
+
+def collect_guestbook() -> dict:
+    num = CONFIG.get("guestbook_issue")
+    info = {"issue": num, "url": f"https://github.com/{REPO}/issues/{num}" if num else None, "entries": []}
+    if not num:
+        return info
+    rows, page = [], 1
+    while page <= 10:
+        try:
+            items = gh("GET", f"/repos/{REPO}/issues/{num}/comments?per_page=100&page={page}")
+        except Exception as e:  # noqa: BLE001
+            print(f"방명록을 가져오지 못했습니다: {e}", file=sys.stderr)
+            break
+        if not items:
+            break
+        rows += items
+        if len(items) < 100:
+            break
+        page += 1
+    for c in rows:
+        e = parse_guestbook(c.get("body", ""))
+        if not (e["intro"] or e["name"]):
+            continue
+        # GitHub 계정 이름은 싣지 않는다(선생님 개인정보 보호)
+        info["entries"].append({"date": str(c.get("created_at", ""))[:10], **e})
+    info["entries"].sort(key=lambda x: x["date"], reverse=True)
+    return info
+
+
 def cmd_build(args) -> int:
     today = dt.date.fromisoformat(args.today) if args.today else dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date()  # 한국 시간
     all_notes = load_notes()
@@ -673,6 +731,7 @@ def cmd_build(args) -> int:
     dump("catalog.json", {**gen, "notes": entries})
     dump("feed.json", {**gen, "events": events})
     dump("requests.json", {**gen, "requests": requests})
+    dump("guestbook.json", {"generated": gen["generated"], "repo": REPO, **collect_guestbook()})
     dump("report.json", {
         **gen,
         "needs_reverify": [e["id"] for e in entries if e["needs_reverify"]],

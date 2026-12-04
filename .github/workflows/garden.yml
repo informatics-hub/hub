@@ -6,6 +6,12 @@ on:
   schedule:
     - cron: "0 21 * * *"   # 매일 한국 시간 06:00에 신선도와 좋아요 재계산
   workflow_dispatch:
+  issue_comment:          # 방명록·좋아요 이슈에 댓글이 달리면 화면을 다시 만든다
+    types: [created, edited, deleted]
+
+concurrency:
+  group: garden-${{ github.event_name == 'pull_request' && github.ref || 'pages' }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
