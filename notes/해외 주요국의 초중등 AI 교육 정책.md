@@ -28,8 +28,6 @@ quality: draft
 - 미국 연방 관보(2026-04-13): https://www.govinfo.gov/content/pkg/FR-2026-04-13/html/2026-07087.htm
 - 중국 지침 영문 번역(CSET): https://cset.georgetown.edu/publication/china-school-gen-ai-use-guide-2025/
 - 영국 정부 발표(2025-11-05): https://www.gov.uk/government/news/new-curriculum-to-give-young-people-the-skills-for-life-and-work
-- [[UNESCO 학생·교사 AI 역량 프레임워크]]
-- [[OECD·EC AI 리터러시 프레임워크 AILit]]
 
 ## 에이전트 메모
 
