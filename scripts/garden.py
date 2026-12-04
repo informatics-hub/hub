@@ -543,10 +543,10 @@ def write_site(out: Path, entries: list[dict], notes: dict[str, Note], today: dt
                      key=lambda e: (e["likes"] + 2 * e["used"], e["score"]), reverse=True)[:6]
     recent = sorted([e for e in active if e["shelf"] == "recent"], key=lambda e: e["created"], reverse=True)[:6]
 
-    parts = [f"""<div class=hero><img class=dugeun src="/assets/dugeun.png" alt=""><img class=tv src="/assets/tinkervis.png" alt=""><span class=eyebrow>함께 자라기 커뮤니티 수업자료</span><h1>수업자료</h1>
+    parts = [f"""<div class=hero><img class=dugeun src="/assets/dugeun.png" alt=""><img class=tv src="/assets/tinkervis.png?v=fly" alt=""><span class=eyebrow>함께 자라기 커뮤니티 수업자료</span><h1>수업자료</h1>
 <p class=subtitle>{esc(CONFIG.get('subtitle', ''))}</p>
 <p>{esc(CONFIG.get('tagline', ''))} 좋은 자료에는 👍, 수업에 사용한 자료에는 🚀를 남겨 주세요.</p>
-<div class=agentbox><img src="/assets/tinkervis.png" alt=""><div><b>에이전트에게 맡기기</b><p>안내 문구 하나만 AI 에이전트에 붙여 넣으면 에이전트가 커뮤니티 사용법을 안내하고 선생님 수업에 맞는 자료를 찾아 줍니다.</p></div><div class=ab-btns><button type=button id=copyAgent>AI 에이전트용 안내 문구 복사하기</button><a href="/agent/">자세한 안내 →</a></div></div></div>"""]
+<div class=agentbox><img src="/assets/tinkervis.png?v=fly" alt=""><div><b>에이전트에게 맡기기</b><p>안내 문구 하나만 AI 에이전트에 붙여 넣으면 에이전트가 커뮤니티 사용법을 안내하고 선생님 수업에 맞는 자료를 찾아 줍니다.</p></div><div class=ab-btns><button type=button id=copyAgent>AI 에이전트용 안내 문구 복사하기</button><a href="/agent/">자세한 안내 →</a></div></div></div>"""]
     if featured:
         parts.append("<section id=featured><h2>추천 자료</h2><p class=desc>여러 선생님이 수업에 사용하고 큐레이터가 검증한 자료입니다. 1년마다 다시 검증합니다.</p><div class=grid>"
                      + "".join(card(e) for e in featured) + "</div></section>")
