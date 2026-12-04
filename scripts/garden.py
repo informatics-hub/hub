@@ -482,7 +482,7 @@ def shell(title: str, body: str, depth: int = 0) -> str:
 <header class="ch-top"><div class="ch-in">
   <a class="ch-brand" href="/"><img src="/assets/dugeun.png" alt="">함께 자라기<em>커뮤니티</em></a>
   <nav class="ch-nav" id="chNav" aria-label="주 메뉴">
-    <a href="/">홈</a><a href="/hub/">수업자료</a><a href="/school-calendar/members.html">커뮤니티 학교 지도</a><a href="/school-calendar/">학사일정</a><a class="ch-agent" href="/agent/">에이전트</a>
+    <a href="/">홈</a><a href="/hub/">수업자료</a><a href="/school-calendar/members.html">커뮤니티 학교 지도</a><a href="/school-calendar/">교육과정 현황</a><a class="ch-agent" href="/agent/">에이전트</a>
   </nav>
   <a class="ch-join" href="/school-calendar/members.html#reg">등록하기</a>
   <button class="ch-menu" type="button" aria-expanded="false" aria-controls="chNav">메뉴</button>
@@ -490,7 +490,7 @@ def shell(title: str, body: str, depth: int = 0) -> str:
 <main class=wrap>{body}</main>
 <footer class="ch-foot"><div class="ch-in">
   <div class="ch-fl"><b>함께 자라기 커뮤니티</b><span>노트는 CC BY-NC-SA 4.0을 따릅니다. 큐레이터 {esc(CONFIG.get('curator', {}).get('name', ''))} · 에이전트용 <a href="{up}catalog.json">catalog.json</a> · <a href="{up}feed.json">feed.json</a> · <a href="{up}requests.json">requests.json</a></span></div>
-  <div class="ch-fr"><a href="https://github.com/{REPO}/issues?q=is%3Aopen+label%3A{urllib.parse.quote(REQUEST_LABEL)}">자료 요청 보기</a><a href="https://github.com/{REPO}">자료 허브 저장소</a><a href="https://github.com/informatic-hub/school-calendar">학사일정 저장소</a></div>
+  <div class="ch-fr"><a href="https://github.com/{REPO}/issues?q=is%3Aopen+label%3A{urllib.parse.quote(REQUEST_LABEL)}">자료 요청 보기</a><a href="https://github.com/{REPO}">자료 허브 저장소</a><a href="https://github.com/informatic-hub/school-calendar">교육과정 현황 저장소</a></div>
 </div></footer>
 <script src="/assets/common.js"></script>
 <script src="/assets/prompt.js"></script>
@@ -665,7 +665,7 @@ def collect_guestbook() -> dict:
 
 # ---------------- 기여자 명단 ----------------
 ORG = REPO.split("/")[0]
-REPO_LABEL = {"hub": "수업자료", "school-calendar": "학사일정·학교 지도", "informatic-hub.github.io": "커뮤니티 홈", ".github": "커뮤니티 안내"}
+REPO_LABEL = {"hub": "수업자료", "school-calendar": "교육과정 현황·학교 지도", "informatic-hub.github.io": "커뮤니티 홈", ".github": "커뮤니티 안내"}
 
 
 def _pages(path: str, limit: int = 5) -> list:

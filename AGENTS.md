@@ -23,7 +23,7 @@
 | `{pages}/catalog.json` | 전체 노트 목록과 점수·구역·연결·좋아요·포크·감사 정보. 검색은 여기서 시작한다 |
 | `{pages}/index.html` | 사람이 보는 추천 자료 중심 웹페이지. 노트마다 `{pages}/n/노트 이름.html` |
 | `{pages}/feed.json` | 최근 120일의 사건(새 노트, 갱신, 재검증, 추천 지정, 포크, 감사 댓글). 사건 종류는 `event_kinds`에 있다 |
-| `https://informatic-hub.github.io/school-calendar/` | 학사일정 캘린더. 지역·학교별 중간고사, 기말고사, 방학 기간. 데이터와 정정 방법은 저장소 `informatic-hub/school-calendar`의 `schema/README.md`, `corrections/README.md` |
+| `https://informatic-hub.github.io/school-calendar/` | 정보 교육과정 현황. 커뮤니티 학교의 나이스 시간표로 정보 계열 과목을 몇 학년 몇 학기에 편성했는지 비율로 보여 준다. 학교별 값은 `data/profiles/info.json` |
 | `{pages}/requests.json` | 교사들이 남긴 열린 요청(이슈 라벨 `요청`) |
 | `{pages}/INDEX.md` | 사람이 읽는 구역별 목록 |
 | `{pages}/contributors.json` | 기여자 명단(조직 저장소의 커밋과 합쳐진 PR). 처음 기여한 순서대로 `order` |
