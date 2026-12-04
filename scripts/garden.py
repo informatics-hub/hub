@@ -395,7 +395,7 @@ SHELF_LABEL = {
 }
 CSS = """
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
-:root{--ink:#1d2433;--sub:#5b6475;--line:#e6e8ee;--bg:#f7f8fa;--card:#fff;--accent:#2f6fde;--gold:#b7791f;--green:#2f855a}
+:root{--ink:#19271f;--sub:#5a6a60;--line:#e1e7e2;--bg:#f8faf8;--card:#fff;--accent:#245bc1;--gold:#b7791f;--green:#17432e}
 *{box-sizing:border-box}
 body{margin:0;font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65;word-break:keep-all}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
@@ -403,12 +403,17 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 header.top{background:#fff;border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
 header.top b{font-size:1.05rem}header.top nav a{margin-left:18px;color:var(--sub);font-size:.92rem}
-.hero{padding:44px 0 28px}
+.hero{position:relative;padding:44px 150px 28px 0}
+.hero .dugeun{position:absolute;right:10px;top:40px;width:104px;height:auto;filter:drop-shadow(0 10px 10px rgba(23,67,46,.15))}
+@media (max-width:720px){.hero{padding-right:84px}.hero .dugeun{width:64px;right:0;top:36px}}
 .hero h1{font-size:1.9rem;margin:0 0 8px;letter-spacing:-.02em}
 .hero p{color:var(--sub);margin:0 0 16px;max-width:720px}
-.hero .eyebrow{font-size:.9rem;font-weight:600;color:var(--accent);margin:0 0 6px}
+.hero .eyebrow{display:inline-block;font-size:.8rem;font-weight:700;color:var(--green);background:#eef5e6;border-radius:999px;padding:3px 11px;margin:0 0 10px}
 .hero .subtitle{font-size:1.15rem;font-weight:600;color:var(--ink);margin:0 0 10px}
-.agentbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:.92rem;color:var(--sub)}
+.agentbox{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#17432e;border-radius:14px;padding:16px 18px;font-size:.94rem;color:#e8f1e3}
+.agentbox b{color:#fff}
+.agentbox a{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:10px;background:#fff;color:#17432e;font-weight:800;white-space:nowrap}
+.agentbox a:hover{background:#e1edc9;text-decoration:none}
 .agentbox code{background:var(--bg);padding:2px 6px;border-radius:6px;color:var(--ink)}
 section{margin:36px 0}
 section h2{font-size:1.25rem;margin:0 0 4px;letter-spacing:-.01em}
@@ -432,7 +437,7 @@ table.list td,table.list th{padding:10px 12px;border-bottom:1px solid var(--line
 table.list th{font-weight:600;color:var(--sub);font-size:.82rem;background:#fafbfc}
 tr.past td{opacity:.55}
 details summary{cursor:pointer;color:var(--sub)}
-footer{color:var(--sub);font-size:.82rem;padding:40px 0;border-top:1px solid var(--line);margin-top:48px}
+
 article.note{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px 32px;margin:28px 0}
 article.note h1{font-size:1.6rem;margin:6px 0 10px;letter-spacing:-.02em}
 article.note .lead{color:var(--sub);margin:0 0 14px}
@@ -463,17 +468,26 @@ def tlabel(t: str) -> str:
 
 
 def shell(title: str, body: str, depth: int = 0) -> str:
+    # 머리글·바닥글은 함께 자라기 커뮤니티 공통(/assets/common.css, common.js, informatic-hub.github.io 저장소)을 사용한다
     up = "../" * depth
     return f"""<!doctype html><html lang=ko><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
-<title>{esc(title)}</title><style>{CSS}</style></head><body>
-<header class=top><div class=wrap><b><a href="{up}index.html" style="color:inherit">{esc(CONFIG['name'])}</a></b>
-<nav><a href="{up}index.html#featured">추천 자료</a><a href="{up}index.html#all">전체 자료</a>
-<a href="https://github.com/{REPO}/issues?q=is%3Aopen+label%3A{urllib.parse.quote(REQUEST_LABEL)}">요청</a>{"".join(f'<a href="{esc(l["url"])}">{esc(l["title"])}</a>' for l in CONFIG.get("links", []))}
-<a href="https://github.com/{REPO}">GitHub</a></nav></div></header>
+<title>{esc(title)} · 함께 자라기 커뮤니티</title><link rel=icon href="/assets/dugeun.png">
+<link rel=stylesheet href="/assets/common.css"><style>{CSS}</style></head><body>
+<header class="ch-top"><div class="ch-in">
+  <a class="ch-brand" href="/"><img src="/assets/dugeun.png" alt="">함께 자라기<em>커뮤니티</em></a>
+  <nav class="ch-nav" id="chNav" aria-label="주 메뉴">
+    <a href="/">홈</a><a href="/hub/">수업자료</a><a href="/school-calendar/members.html">커뮤니티 학교 지도</a><a href="/school-calendar/">학사일정</a><a class="ch-agent" href="/agent/">에이전트</a>
+  </nav>
+  <a class="ch-join" href="/school-calendar/members.html#reg">가입하기</a>
+  <button class="ch-menu" type="button" aria-expanded="false" aria-controls="chNav">메뉴</button>
+</div></header>
 <main class=wrap>{body}</main>
-<footer><div class=wrap>노트는 CC BY-NC-SA 4.0을 따릅니다. 큐레이터 {esc(CONFIG.get('curator', {}).get('name', ''))} ·
-<a href="{up}catalog.json">catalog.json</a> · <a href="{up}feed.json">feed.json</a> · <a href="{up}requests.json">requests.json</a></div></footer>
+<footer class="ch-foot"><div class="ch-in">
+  <div class="ch-fl"><b>함께 자라기 커뮤니티</b><span>노트는 CC BY-NC-SA 4.0을 따릅니다. 큐레이터 {esc(CONFIG.get('curator', {}).get('name', ''))} · 에이전트용 <a href="{up}catalog.json">catalog.json</a> · <a href="{up}feed.json">feed.json</a> · <a href="{up}requests.json">requests.json</a></span></div>
+  <div class="ch-fr"><a href="https://github.com/{REPO}/issues?q=is%3Aopen+label%3A{urllib.parse.quote(REQUEST_LABEL)}">자료 요청 보기</a><a href="https://github.com/{REPO}">자료 허브 저장소</a><a href="https://github.com/informatic-hub/school-calendar">학사일정 저장소</a></div>
+</div></footer>
+<script src="/assets/common.js"></script>
 </body></html>"""
 
 
@@ -519,11 +533,10 @@ def write_site(out: Path, entries: list[dict], notes: dict[str, Note], today: dt
                      key=lambda e: (e["likes"] + 2 * e["used"], e["score"]), reverse=True)[:6]
     recent = sorted([e for e in active if e["shelf"] == "recent"], key=lambda e: e["created"], reverse=True)[:6]
 
-    parts = [f"""<div class=hero><p class=eyebrow>{esc(CONFIG.get('community', ''))}</p><h1>{esc(CONFIG['name'])}</h1>
+    parts = [f"""<div class=hero><img class=dugeun src="/assets/dugeun.png" alt=""><span class=eyebrow>함께 자라기 커뮤니티 수업자료</span><h1>수업자료</h1>
 <p class=subtitle>{esc(CONFIG.get('subtitle', ''))}</p>
-<p>{esc(CONFIG.get('tagline', ''))}</p>
-<div class=agentbox>사용하는 AI 에이전트에게 <code>https://github.com/{REPO}</code> 주소를 알려 주고
-"이 허브를 어떻게 쓰면 되는지 알려 줘"라고 말하면, 에이전트가 자료 찾기, 브리핑 받기, 공유하기를 안내합니다.</div></div>"""]
+<p>{esc(CONFIG.get('tagline', ''))} 좋은 자료에는 👍, 수업에 사용한 자료에는 🚀를 남겨 주세요.</p>
+<div class=agentbox><span><b>에이전트에게 맡기기</b> · 안내 문구 하나만 붙여 넣으면 에이전트가 맞는 자료를 찾아 줍니다.</span><a href="/agent/">안내 문구 받기</a></div></div>"""]
     if featured:
         parts.append("<section id=featured><h2>추천 자료</h2><p class=desc>여러 선생님이 수업에 사용하고 큐레이터가 검증한 자료입니다. 1년마다 다시 검증합니다.</p><div class=grid>"
                      + "".join(card(e) for e in featured) + "</div></section>")
@@ -547,7 +560,7 @@ def write_site(out: Path, entries: list[dict], notes: dict[str, Note], today: dt
 document.querySelectorAll('.filters button').forEach(x=>x.classList.toggle('on',x===b));
 document.querySelectorAll('tr[data-t]').forEach(r=>r.style.display=(b.dataset.t==='all'||r.dataset.t===b.dataset.t)?'':'none')}})</script>
 <p class=side>기준일 {today.isoformat()} · 노트 {len(entries)}개</p>""")
-    (out / "index.html").write_text(shell(CONFIG["name"], "".join(parts)), encoding="utf-8")
+    (out / "index.html").write_text(shell("수업자료", "".join(parts)), encoding="utf-8")
 
     by_id = {e["id"]: e for e in entries}
     for e in entries:
