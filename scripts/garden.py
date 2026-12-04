@@ -413,11 +413,16 @@ header.top b{font-size:1.05rem}header.top nav a{margin-left:18px;color:var(--sub
 .hero p{color:var(--sub);margin:0 0 16px;max-width:720px}
 .hero .eyebrow{display:inline-block;font-size:.8rem;font-weight:700;color:var(--green);background:#eef5e6;border-radius:999px;padding:3px 11px;margin:0 0 10px}
 .hero .subtitle{font-size:1.15rem;font-weight:600;color:var(--ink);margin:0 0 10px}
-.agentbox{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,#17703f 0%,#1d8049 60%,#23874f 100%);border-radius:14px;padding:16px 18px;font-size:.94rem;color:#e8f1e3}
-.agentbox b{color:#fff}
-.agentbox a{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:10px;background:#fff;color:#17432e;font-weight:800;white-space:nowrap}
-.agentbox a:hover{background:#e1edc9;text-decoration:none}
-.agentbox code{background:var(--bg);padding:2px 6px;border-radius:6px;color:var(--ink)}
+.agentbox{display:grid;grid-template-columns:64px 1fr;gap:4px 14px;align-items:center;margin-top:18px;max-width:640px;background:linear-gradient(135deg,#fffbe8 0%,#f1f9e6 100%);border:1px solid #e6efcf;border-radius:18px;padding:16px 18px;box-shadow:0 12px 26px -22px rgba(26,116,68,.6)}
+.agentbox img{grid-row:span 2;width:64px;height:auto;filter:drop-shadow(0 6px 8px rgba(255,190,40,.3))}
+.agentbox b{font-size:1.02rem;color:#17432e}
+.agentbox p{margin:2px 0 0;font-size:.9rem;color:var(--sub);line-height:1.6}
+.agentbox .ab-btns{grid-column:2;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:8px}
+.agentbox button{height:44px;padding:0 16px;border:0;border-radius:11px;background:#1a7444;color:#fff;font:inherit;font-weight:800;font-size:.94rem;cursor:pointer}
+.agentbox button:hover{background:#135c35}
+.agentbox button.done{background:#ffd23f;color:#17432e}
+.agentbox .ab-btns a{font-size:.88rem;font-weight:600;color:#1a7444}
+@media (max-width:720px){.agentbox{grid-template-columns:44px 1fr;margin-right:-68px}.agentbox img{width:44px}.agentbox .ab-btns{grid-column:1/-1}.agentbox button{width:100%}}
 section{margin:36px 0}
 section h2{font-size:1.25rem;margin:0 0 4px;letter-spacing:-.01em}
 section .desc{color:var(--sub);font-size:.9rem;margin:0 0 14px}
@@ -482,7 +487,7 @@ def shell(title: str, body: str, depth: int = 0) -> str:
   <nav class="ch-nav" id="chNav" aria-label="주 메뉴">
     <a href="/">홈</a><a href="/hub/">수업자료</a><a href="/school-calendar/members.html">커뮤니티 학교 지도</a><a href="/school-calendar/">학사일정</a><a class="ch-agent" href="/agent/">에이전트</a>
   </nav>
-  <a class="ch-join" href="/school-calendar/members.html#reg">가입하기</a>
+  <a class="ch-join" href="/school-calendar/members.html#reg">등록하기</a>
   <button class="ch-menu" type="button" aria-expanded="false" aria-controls="chNav">메뉴</button>
 </div></header>
 <main class=wrap>{body}</main>
@@ -491,6 +496,8 @@ def shell(title: str, body: str, depth: int = 0) -> str:
   <div class="ch-fr"><a href="https://github.com/{REPO}/issues?q=is%3Aopen+label%3A{urllib.parse.quote(REQUEST_LABEL)}">자료 요청 보기</a><a href="https://github.com/{REPO}">자료 허브 저장소</a><a href="https://github.com/informatic-hub/school-calendar">학사일정 저장소</a></div>
 </div></footer>
 <script src="/assets/common.js"></script>
+<script src="/assets/prompt.js"></script>
+<script>document.getElementById("copyAgent")?.addEventListener("click", (e) => window.copyText(window.AGENT_PROMPT, e.currentTarget, "복사했습니다. 에이전트에 붙여 넣으세요"));</script>
 </body></html>"""
 
 
@@ -536,10 +543,10 @@ def write_site(out: Path, entries: list[dict], notes: dict[str, Note], today: dt
                      key=lambda e: (e["likes"] + 2 * e["used"], e["score"]), reverse=True)[:6]
     recent = sorted([e for e in active if e["shelf"] == "recent"], key=lambda e: e["created"], reverse=True)[:6]
 
-    parts = [f"""<div class=hero><img class=dugeun src="/assets/dugeun.png" alt=""><img class=tv src="/assets/tinkervis.svg" alt=""><span class=eyebrow>함께 자라기 커뮤니티 수업자료</span><h1>수업자료</h1>
+    parts = [f"""<div class=hero><img class=dugeun src="/assets/dugeun.png" alt=""><img class=tv src="/assets/tinkervis.png" alt=""><span class=eyebrow>함께 자라기 커뮤니티 수업자료</span><h1>수업자료</h1>
 <p class=subtitle>{esc(CONFIG.get('subtitle', ''))}</p>
 <p>{esc(CONFIG.get('tagline', ''))} 좋은 자료에는 👍, 수업에 사용한 자료에는 🚀를 남겨 주세요.</p>
-<div class=agentbox><span><b>에이전트에게 맡기기</b> · 안내 문구 하나만 붙여 넣으면 에이전트가 맞는 자료를 찾아 줍니다.</span><a href="/agent/">안내 문구 받기</a></div></div>"""]
+<div class=agentbox><img src="/assets/tinkervis.png" alt=""><div><b>에이전트에게 맡기기</b><p>안내 문구 하나만 AI 에이전트에 붙여 넣으면 에이전트가 커뮤니티 사용법을 안내하고 선생님 수업에 맞는 자료를 찾아 줍니다.</p></div><div class=ab-btns><button type=button id=copyAgent>AI 에이전트용 안내 문구 복사하기</button><a href="/agent/">자세한 안내 →</a></div></div></div>"""]
     if featured:
         parts.append("<section id=featured><h2>추천 자료</h2><p class=desc>여러 선생님이 수업에 사용하고 큐레이터가 검증한 자료입니다. 1년마다 다시 검증합니다.</p><div class=grid>"
                      + "".join(card(e) for e in featured) + "</div></section>")
@@ -658,6 +665,64 @@ def collect_guestbook() -> dict:
     return info
 
 
+
+# ---------------- 기여자 명단 ----------------
+ORG = REPO.split("/")[0]
+REPO_LABEL = {"hub": "수업자료", "school-calendar": "학사일정·학교 지도", "informatic-hub.github.io": "커뮤니티 홈", ".github": "커뮤니티 안내"}
+
+
+def _pages(path: str, limit: int = 5) -> list:
+    out = []
+    for page in range(1, limit + 1):
+        sep = "&" if "?" in path else "?"
+        try:
+            items = gh("GET", f"{path}{sep}per_page=100&page={page}") or []
+        except Exception as e:  # noqa: BLE001
+            print(f"기여자 정보를 가져오지 못했습니다({path}): {e}", file=sys.stderr)
+            break
+        out += items
+        if len(items) < 100:
+            break
+    return out
+
+
+def collect_contributors() -> list[dict]:
+    """조직의 공개 저장소에서 커밋과 합쳐진 PR을 모아, 처음 기여한 순서대로 번호를 붙인다. 봇은 뺀다."""
+    if not os.environ.get("GITHUB_TOKEN"):
+        return []
+    people: dict[str, dict] = {}
+    bot = lambda u: not u or u.get("type") == "Bot" or str(u.get("login", "")).endswith("[bot]")
+    for r in _pages(f"/orgs/{ORG}/repos?type=public", 2):
+        name, created = r["name"], str(r.get("created_at", ""))[:10]
+        for c in _pages(f"/repos/{ORG}/{name}/contributors", 2):
+            if bot(c):
+                continue
+            p = people.setdefault(c["login"], {"login": c["login"], "avatar": c["avatar_url"], "url": c["html_url"],
+                                               "commits": 0, "prs": 0, "first": "", "first_repo": "", "repos": []})
+            p["commits"] += c.get("contributions", 0)
+            if name not in p["repos"]:
+                p["repos"].append(name)
+            if not p["first"] or created < p["first"]:
+                p["first"], p["first_repo"] = created, name
+        for pr in _pages(f"/repos/{ORG}/{name}/pulls?state=closed", 3):
+            u = pr.get("user") or {}
+            if not pr.get("merged_at") or bot(u):
+                continue
+            day = pr["merged_at"][:10]
+            p = people.setdefault(u["login"], {"login": u["login"], "avatar": u["avatar_url"], "url": u["html_url"],
+                                               "commits": 0, "prs": 0, "first": "", "first_repo": "", "repos": []})
+            p["prs"] += 1
+            if name not in p["repos"]:
+                p["repos"].append(name)
+            if not p["first"] or day < p["first"]:
+                p["first"], p["first_repo"] = day, name
+    out = sorted(people.values(), key=lambda p: (p["first"] or "9999", p["login"].lower()))
+    for i, p in enumerate(out, 1):
+        p["order"] = i
+        p["first_label"] = REPO_LABEL.get(p["first_repo"], p["first_repo"])
+    return out
+
+
 def cmd_build(args) -> int:
     today = dt.date.fromisoformat(args.today) if args.today else dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date()  # 한국 시간
     all_notes = load_notes()
@@ -731,6 +796,7 @@ def cmd_build(args) -> int:
     dump("catalog.json", {**gen, "notes": entries})
     dump("feed.json", {**gen, "events": events})
     dump("requests.json", {**gen, "requests": requests})
+    dump("contributors.json", {"generated": gen["generated"], "org": REPO.split("/")[0], "contributors": collect_contributors()})
     dump("guestbook.json", {"generated": gen["generated"], "repo": REPO, **collect_guestbook()})
     dump("report.json", {
         **gen,
