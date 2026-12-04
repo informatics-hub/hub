@@ -1,9 +1,9 @@
 name: first-contribution
-# 처음 합쳐진 PR에 축하 댓글과 첫 기여 카드 링크를 남긴다.
-# pull_request_target이지만 PR의 코드를 내려받거나 실행하지 않는다(댓글만 단다).
+# PR이 main에 합쳐지면(main 푸시) 그 PR을 찾아, 작성자의 조직 내 첫 합쳐진 PR이면 축하 댓글과 첫 기여 카드 링크를 남긴다.
+# PR의 코드를 실행하지 않는다(댓글만 단다).
 on:
-  pull_request_target:
-    types: [closed]
+  push:
+    branches: [main]
   workflow_dispatch:        # 축하 댓글을 다시 보낼 때: PR 번호를 넣고 실행
     inputs:
       pr:
@@ -11,23 +11,30 @@ on:
         required: true
 
 permissions:
+  contents: read
   issues: write
   pull-requests: write
 
 jobs:
   congratulate:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged == true && github.event.pull_request.user.type != 'Bot')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/github-script@v7
         with:
           script: |
-            const pr = context.payload.pull_request
-              || (await github.rest.pulls.get({ ...context.repo, pull_number: Number(context.payload.inputs.pr) })).data;
+            const manual = context.eventName === 'workflow_dispatch';
+            let pr;
+            if (manual) {
+              pr = (await github.rest.pulls.get({ ...context.repo, pull_number: Number(context.payload.inputs.pr) })).data;
+            } else {
+              const { data } = await github.rest.repos.listPullRequestsAssociatedWithCommit({ ...context.repo, commit_sha: context.sha });
+              pr = data.find((p) => p.merged_at && p.base.ref === 'main');
+            }
+            if (!pr || pr.user.type === 'Bot') return;
             const login = pr.user.login;
             const q = `org:${context.repo.owner} is:pr is:merged author:${login}`;
             const { data } = await github.rest.search.issuesAndPullRequests({ q, per_page: 2 });
-            if (data.total_count !== 1 && context.eventName !== 'workflow_dispatch') return;   // 이미 합쳐진 PR이 있으면 첫 기여가 아니다
+            if (data.total_count > 1 && !manual) return;   // 이미 합쳐진 PR이 있으면 첫 기여가 아니다
             const body = [
               `🎉 @${login} 선생님, 함께 자라기 커뮤니티의 첫 기여를 축하합니다!`,
               "",
