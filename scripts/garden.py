@@ -473,7 +473,7 @@ def tlabel(t: str) -> str:
 
 
 def shell(title: str, body: str, depth: int = 0) -> str:
-    # 머리글·바닥글은 함께 자라기 커뮤니티 공통(/assets/common.css, common.js, informatic-hub.github.io 저장소)을 사용한다
+    # 머리글·바닥글은 함께 자라기 커뮤니티 공통(/assets/common.css, common.js, informatics-hub.github.io 저장소)을 사용한다
     up = "../" * depth
     return f"""<!doctype html><html lang=ko><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
@@ -490,7 +490,7 @@ def shell(title: str, body: str, depth: int = 0) -> str:
 <main class=wrap>{body}</main>
 <footer class="ch-foot"><div class="ch-in">
   <div class="ch-fl"><b>함께 자라기 커뮤니티</b><span>노트는 CC BY-NC-SA 4.0을 따릅니다. 큐레이터 {esc(CONFIG.get('curator', {}).get('name', ''))} · 에이전트용 <a href="{up}catalog.json">catalog.json</a> · <a href="{up}feed.json">feed.json</a> · <a href="{up}requests.json">requests.json</a></span></div>
-  <div class="ch-fr"><a href="https://github.com/{REPO}/issues?q=is%3Aopen+label%3A{urllib.parse.quote(REQUEST_LABEL)}">자료 요청 보기</a><a href="https://github.com/{REPO}">자료 허브 저장소</a><a href="https://github.com/informatic-hub/school-calendar">교육과정 현황 저장소</a></div>
+  <div class="ch-fr"><a href="https://github.com/{REPO}/issues?q=is%3Aopen+label%3A{urllib.parse.quote(REQUEST_LABEL)}">자료 요청 보기</a><a href="https://github.com/{REPO}">자료 허브 저장소</a><a href="https://github.com/informatics-hub/school-calendar">교육과정 현황 저장소</a></div>
 </div></footer>
 <script src="/assets/common.js"></script>
 <script src="/assets/prompt.js"></script>
@@ -669,7 +669,7 @@ def collect_guestbook() -> dict:
 
 # ---------------- 기여자 명단 ----------------
 ORG = REPO.split("/")[0]
-REPO_LABEL = {"hub": "수업자료", "school-calendar": "교육과정 현황·학교 지도", "informatic-hub.github.io": "커뮤니티 홈", ".github": "커뮤니티 안내"}
+REPO_LABEL = {"hub": "수업자료", "school-calendar": "교육과정 현황·학교 지도", "informatics-hub.github.io": "커뮤니티 홈", ".github": "커뮤니티 안내"}
 
 
 def _pages(path: str, limit: int = 5) -> list:

@@ -2,8 +2,8 @@
   "name": "함께 자라기 커뮤니티 허브",
   "community": "일반고 중심 전국 정보교사 수업·평가 커뮤니티",
   "subtitle": "정보 선생님과 선생님의 에이전트 모두를 위한",
-  "repo": "informatic-hub/hub",
-  "pages": "https://informatic-hub.github.io/hub",
+  "repo": "informatics-hub/hub",
+  "pages": "https://informatics-hub.github.io/hub",
   "request_label": "요청",
   "feed_days": 120,
   "curator": {
@@ -36,12 +36,12 @@
   "links": [
     {
       "title": "학사일정",
-      "url": "https://informatic-hub.github.io/school-calendar/"
+      "url": "https://informatics-hub.github.io/school-calendar/"
     },
     {
       "title": "커뮤니티 학교 지도",
-      "url": "https://informatic-hub.github.io/school-calendar/members.html"
+      "url": "https://informatics-hub.github.io/school-calendar/members.html"
     }
   ],
-  "guestbook_issue": 26
+  "guestbook_issue": 1
 }
