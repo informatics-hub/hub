@@ -652,7 +652,11 @@ def collect_guestbook() -> dict:
         if len(items) < 100:
             break
         page += 1
+    tag = CONFIG.get("curator", {}).get("tag", "[팅커비스]")
     for c in rows:
+        # 큐레이터의 환영 답글은 방명록 글이 아니므로 화면에 싣지 않는다
+        if (c.get("body") or "").lstrip().startswith(tag):
+            continue
         e = parse_guestbook(c.get("body", ""))
         if not (e["intro"] or e["name"]):
             continue
