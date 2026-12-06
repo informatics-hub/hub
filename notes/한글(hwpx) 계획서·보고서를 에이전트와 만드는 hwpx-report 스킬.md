@@ -31,7 +31,7 @@ AI 에이전트(Claude Code, Codex)가 한글 프로그램 없이 hwpx 파일을
 
 ## 대상과 상황
 
-운영계획서, 결과보고서, 교육청 양식 보고서처럼 양식이 정해진 한글 문서를 쓰는 선생님을 위한 도구입니다. 자기 컴퓨터에서 명령을 실행하는 에이전트(Claude Code, Codex)가 필요합니다. 준비물은 파이썬 3, Node.js, Google Chrome이며, 설치 스크립트가 나머지를 사용자 폴더 안에만 설치합니다(관리자 권한 불필요).
+운영계획서, 결과보고서, 교육청 양식 보고서처럼 양식이 정해진 한글 문서를 쓰는 선생님을 위한 도구입니다. 자기 컴퓨터에서 명령을 실행하는 에이전트가 필요합니다. Claude Code와 Codex에서 시험했고, Antigravity 같은 다른 에이전트는 설치 뒤 SKILL.md를 직접 읽게 하면 쓸 수 있을 것으로 보이나 시험하지 않았습니다. 무료 한도로는 짧은 문서 맛보기 정도이고, 웹 채팅(무료)에서는 쪽 그림 확인을 못 해 어렵습니다. 준비물은 파이썬 3, Node.js, Google Chrome이며, 설치 스크립트가 나머지를 사용자 폴더 안에만 설치합니다(관리자 권한 불필요).
 
 ## 내용
 
@@ -61,6 +61,7 @@ AI 중점학교 운영결과보고서(21쪽, 글꼴별 판과 PDF 포함)와 다
 
 - 설치: 교사가 허락하면 `git clone --depth 1 https://github.com/greatsong/hwpx-report.git hwpx-report` 후 `bash hwpx-report/install.sh`(윈도우 `powershell -ExecutionPolicy Bypass -File hwpx-report\install.ps1`). 스킬은 `~/.claude/skills/hwpx-report`, `~/.codex/skills/hwpx-report`에 복사되고 파이썬 가상환경은 `~/.cache/hwpx-report/venv`에 생긴다. 설치 뒤 `INSTALL.md` 4절대로 처음 안내를 보여 준다.
 - 문서 작업은 `SKILL.md`부터 읽는다. 한 번에 끝까지 만들지 말고 `references/pipeline.md`의 단계마다 결과를 보여 주고 확인받는다. 새 문서는 `scripts/start_project.py`로 작업 폴더와 `결정기록.md`를 만든다.
+- Claude Code · Codex가 아닌 에이전트(Antigravity 등)는 스킬 폴더를 저절로 읽지 않으므로 작업을 시작할 때 `~/.claude/skills/hwpx-report/SKILL.md`를 먼저 읽는다. 사용 한도가 작은 환경이면 단계를 끊어 진행한다(INSTALL.md 7절).
 - 점검만 해 볼 때: `~/.cache/hwpx-report/venv/bin/python ~/.claude/skills/hwpx-report/scripts/check_setup.py <파일.hwpx>`.
 - 교사가 가져가 고쳐 쓰겠다고 하면 복사하지 말고 원본 저장소를 포크하게 안내한다. LICENSE와 출처 표시는 지우지 않는다.
 - 수업이나 업무에 사용한 뒤에는 이 노트의 좋아요 이슈에 🚀와 교사의 말로 쓴 후기 댓글을 남기도록 제안한다(교사가 허락한 경우만).
