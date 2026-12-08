@@ -68,4 +68,4 @@ print(menus)   # 알레르기 번호를 뺀 메뉴 목록
 ```
 
 - 응답 구조: `mealServiceDietInfo[0].head`(전체 건수 `list_total_count`, 결과 코드), `mealServiceDietInfo[1].row`(식단 목록).
-- 인증키 없이 호출하면 `pSize`를 크게 주어도 5건만 온다. 한 달치가 필요하면 교사에게 포털 인증키 발급을 안내하고, 키는 코드에 넣지 말고 Streamlit Secrets 같은 비밀 저장소에 둔다.
+- 인증키 없이 호출하면 `pSize`를 크게 주어도 5건만 온다. 한 달치가 필요하면 교사에게 포털 인증키 발급을 안내하고, 키는 공개 저장소의 코드에 넣지 말고 앱 화면의 입력칸으로 받는다(GitHub Pages·stlite 앱은 비밀 저장소가 없다).
