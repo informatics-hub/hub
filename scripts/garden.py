@@ -687,14 +687,32 @@ def _pages(path: str, limit: int = 5) -> list:
     return out
 
 
+def _kst_day(ts: str) -> str:
+    """GitHub 시각(UTC)을 한국 날짜로 바꾼다."""
+    if not ts:
+        return ""
+    t = dt.datetime.fromisoformat(ts.replace("Z", "+00:00"))
+    return t.astimezone(dt.timezone(dt.timedelta(hours=9))).date().isoformat()
+
+
 def collect_contributors() -> list[dict]:
-    """조직의 공개 저장소에서 커밋과 합쳐진 PR을 모아, 처음 기여한 순서대로 번호를 붙인다. 봇은 뺀다."""
+    """조직의 공개 저장소에서 커밋과 합쳐진 PR을 모아, 처음 기여한 순서대로 번호를 붙인다. 봇은 뺀다.
+
+    처음 기여한 날은 첫 커밋과 첫 합쳐진 PR 가운데 이른 날이다(한국 시간). 저장소를 만든 날은 쓰지 않는다.
+    조직을 옮기면 저장소를 만든 날이 모두 옮긴 날로 바뀌어, 기여자 날짜와 순서가 틀어진다.
+    """
     if not os.environ.get("GITHUB_TOKEN"):
         return []
     people: dict[str, dict] = {}
     bot = lambda u: not u or u.get("type") == "Bot" or str(u.get("login", "")).endswith("[bot]")
     for r in _pages(f"/orgs/{ORG}/repos?type=public", 2):
-        name, created = r["name"], str(r.get("created_at", ""))[:10]
+        name = r["name"]
+        first_commit: dict[str, str] = {}
+        for c in _pages(f"/repos/{ORG}/{name}/commits", 50):
+            login = (c.get("author") or {}).get("login")
+            day = _kst_day(c["commit"]["author"]["date"])
+            if login and (login not in first_commit or day < first_commit[login]):
+                first_commit[login] = day
         for c in _pages(f"/repos/{ORG}/{name}/contributors", 2):
             if bot(c):
                 continue
@@ -703,13 +721,14 @@ def collect_contributors() -> list[dict]:
             p["commits"] += c.get("contributions", 0)
             if name not in p["repos"]:
                 p["repos"].append(name)
-            if not p["first"] or created < p["first"]:
-                p["first"], p["first_repo"] = created, name
+            day = first_commit.get(c["login"], "")
+            if day and (not p["first"] or day < p["first"]):
+                p["first"], p["first_repo"] = day, name
         for pr in _pages(f"/repos/{ORG}/{name}/pulls?state=closed", 3):
             u = pr.get("user") or {}
             if not pr.get("merged_at") or bot(u):
                 continue
-            day = pr["merged_at"][:10]
+            day = _kst_day(pr["merged_at"])
             p = people.setdefault(u["login"], {"login": u["login"], "avatar": u["avatar_url"], "url": u["html_url"],
                                                "commits": 0, "prs": 0, "first": "", "first_repo": "", "repos": []})
             p["prs"] += 1
