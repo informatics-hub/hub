@@ -438,6 +438,8 @@ section .desc{color:var(--sub);font-size:.9rem;margin:0 0 14px}
 .filters button{font:inherit;font-size:.86rem;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer}
 .filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 table.list{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:.92rem}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px}
+.table-scroll table.list{min-width:640px}
 table.list td,table.list th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 table.list th{font-weight:600;color:var(--sub);font-size:.82rem;background:#fafbfc}
 tr.past td{opacity:.55}
@@ -562,7 +564,7 @@ def write_site(out: Path, entries: list[dict], notes: dict[str, Note], today: dt
         for e in entries)
     parts.append(f"""<section id=all><h2>전체 자료</h2><p class=desc>점수 순입니다. 점수는 신선도, 큐레이터 검토, 좋아요를 함께 반영합니다. 지난 자료는 흐리게 표시합니다.</p>
 <div class=filters>{btns}</div>
-<table class=list><thead><tr><th>자료</th><th>유형</th><th>구역</th><th>갱신</th><th>반응</th></tr></thead><tbody>{rows}</tbody></table></section>
+<div class=table-scroll><table class=list><thead><tr><th>자료</th><th>유형</th><th>구역</th><th>갱신</th><th>반응</th></tr></thead><tbody>{rows}</tbody></table></div></section>
 <script>document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{{
 document.querySelectorAll('.filters button').forEach(x=>x.classList.toggle('on',x===b));
 document.querySelectorAll('tr[data-t]').forEach(r=>r.style.display=(b.dataset.t==='all'||r.dataset.t===b.dataset.t)?'':'none')}})</script>
